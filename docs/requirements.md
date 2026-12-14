@@ -31,6 +31,16 @@ M2, the pure domain (standard library only; see tests/test_domain.py):
   finished boards and invalid commands change nothing; TileRotated and BoardSolved
   are emitted at the documented transitions; the starter board needs four rotations.
 
-M3 adds transactional SQLite and restart checks. M4 will add the playable browser
-screen, API and input smoke.
+M3 adds transactional SQLite and restart checks. M4 adds the static browser version below.
 No gameplay bench, performance claims or playable screenshot applies to M1.
+
+## M4: the static browser version (#4)
+
+- REQ-WEB-RULES: `web/rules.mjs` powers the same cells as the Python domain for all 4096 wire
+  orientations of the starter board (`web/vectors.json`); the fewest rotations is four; fixed tiles,
+  missing cells and finished boards are refused; six wrong moves exhaust (`node --test web/rules.test.mjs`).
+- REQ-WEB-VECTORS: `web/vectors.json` is exactly what the Python domain writes (`tests/test_web_vectors.py`).
+- REQ-WEB-SCREEN: one screen plays the board by touch or keyboard on iPhone-sized portrait and
+  landscape screens (text 14 CSS px or more, tap targets 44 CSS px or more, no horizontal scroll),
+  measured with an automated touch check in a headless browser; `window.__tmGate` exposes only the
+  goal (a solved board) and the next tile on a shortest route.
