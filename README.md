@@ -29,6 +29,18 @@ connections, power as reachability, a valid board, one rotation and its three st
 solutions, the dependency rule), each with its rule, assumptions, derivation, code, tests and a figure.
 `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
 
+## Play in the browser (no server)
+
+`make web` checks the JavaScript rules (`web/rules.mjs`) against the Python domain
+(`web/vectors.json`, written by `PYTHONPATH=src uv run --locked python scripts/web_vectors.py`:
+the powered cells of the starter board for all 4096 wire orientations) with `node --test`, then
+copies the page to `dist/`. Open `dist/index.html` through any static file server. Tap a wire (or
+press Enter on it) to turn it a quarter clockwise; light both lamps within six moves; Restart.
+The owner plays it on a private site behind an owner-only gate, which runs `make web` to build it.
+The FastAPI/SQLite server version stays as it is.
+
+![The browser version on an iPhone-sized screen](docs/images/web-portrait.png)
+
 ## Run locally
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
@@ -62,8 +74,8 @@ the SQLite adapter and health API.
   rotation, connectivity and events; domain tests.
 - [M3](https://github.com/TM-59/circuit-shift/issues/3): start/rotate/read use cases,
   repository port, transactional SQLite persistence and restart tests (this version).
-- [M4](https://github.com/TM-59/circuit-shift/issues/4): one browser screen to rotate
-  tiles, see powered lamps and restart a board.
+- [M4](https://github.com/TM-59/circuit-shift/issues/4): one static browser screen (no
+  server) to rotate tiles, see powered lamps and restart the starter board.
 
-No deployment or external artwork is included. Gameplay, usability and cross-platform
-behavior remain unverified. WASM is a later optional experiment.
+No external artwork is included. The browser version is checked on iPhone-sized portrait and
+landscape screens by an automated touch check; other platforms remain unverified.
