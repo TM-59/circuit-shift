@@ -36,6 +36,8 @@ solutions, the dependency rule), each with its rule, assumptions, derivation, co
 the powered cells of the starter board for all 4096 wire orientations) with `node --test`, then
 copies the page to `dist/`. Open `dist/index.html` through any static file server. Tap a wire (or
 press Enter on it) to turn it a quarter clockwise; light both lamps within six moves; Restart.
+"Help" at the top opens the how-to-play page, and the button next to it switches between English and Japanese
+(`web/i18n.mjs`; `web/i18n.test.mjs` compares the page with the rules).
 The owner plays it on a private site behind an owner-only gate, which runs `make web` to build it.
 The FastAPI/SQLite server version stays as it is.
 
