@@ -11,6 +11,8 @@
 - No containers, third-party artwork or external model services. The only deployment is the static
   browser version (`web/`, `make web` → `dist/`), which the owner's private site builds and serves
   behind an owner-only gate (M4 #4, 2026-12-14); this repository has no deploy script of its own.
+- The words of the browser version live in `web/i18n.mjs` (English and Japanese); `web/i18n.test.mjs` compares the
+  how-to-play text with the rules. `web/help.js` is a shared file: do not edit the copy.
 - `web/rules.mjs` mirrors the domain rules in JavaScript. Change a rule in both places in the same pull
   request and regenerate `web/vectors.json` (`scripts/web_vectors.py`); `tests/test_web_vectors.py` and
   `node --test web/rules.test.mjs` fail on any drift.
@@ -22,3 +24,7 @@
   rules left out are the pairs Ruff marks incompatible (D203/D213, COM812) and S101 in tests (pytest asserts).
 - Story playback controls (#16): there are no screens or story scenes. A pull request that adds a timed
   story scene adds skip, 2x fast-forward, 0.5x slow, pause and resume in the same pull request.
+
+## Branches
+
+- Work branch → pull request into `dev` (development and checks) → production only through a pull request from `dev` into `main` (merge commit). `main` is protected: pull request required, no force push, no deletion. Do not push to `main` directly.

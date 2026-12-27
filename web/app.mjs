@@ -1,10 +1,30 @@
 // Copyright 2026 TM-59
 // The screen of the static browser version: tap (or press Enter on) a wire to turn it.
+import { HELP, ICONS, WORDS } from './i18n.mjs'
 import { createGame, solution, STARTER, turnedPorts } from './rules.mjs'
 
 const $ = (id) => document.getElementById(id)
-const NAMES = { n: 'north', e: 'east', s: 'south', w: 'west' }
 let game = createGame(STARTER)
+
+// The language: the last choice, else the browser's. Storage can be blocked, then the choice lasts for this visit.
+const KEY = 'circuit-shift-lang'
+let lang = navigator.language.startsWith('ja') ? 'ja' : 'en'
+try {
+  lang = localStorage.getItem(KEY) ?? lang
+} catch {
+  // Blocked storage: keep the browser's language
+}
+if (!(lang in WORDS)) lang = 'en'
+const setLang = (code) => {
+  lang = code
+  try {
+    localStorage.setItem(KEY, code)
+  } catch {
+    // Blocked storage: the choice still holds until the page closes
+  }
+  render()
+}
+$('lang').addEventListener('click', () => setLang(lang === 'ja' ? 'en' : 'ja'))
 
 $('board').style.gridTemplateColumns = `repeat(${STARTER.cols}, 1fr)`
 const buttons = STARTER.tiles.map((t, i) => {
@@ -28,6 +48,10 @@ $('again').addEventListener('click', () => {
 })
 
 function render() {
+  const w = WORDS[lang]
+  document.documentElement.lang = lang
+  $('lang').textContent = w.other
+  for (const id of ['help', 'lead', 'again']) $(id).textContent = w[id]
   const state = game.state()
   const lit = game.powered()
   const turns = game.turns()
@@ -37,21 +61,27 @@ function render() {
     const on = lit.has(`${t.row},${t.col}`)
     b.classList.toggle('lit', on)
     b.innerHTML = `${ports.map((p) => `<span class="arm ${p}"></span>`).join('')}<span class="hub"></span>`
-    b.setAttribute(
-      'aria-label',
-      `${t.role} at row ${t.row + 1} column ${t.col + 1}, open ${ports.map((p) => NAMES[p]).join(' and ')}, ${on ? 'powered' : 'not powered'}`,
-    )
+    b.setAttribute('aria-label', w.tile(t.role, t.row + 1, t.col + 1, ports, on))
     b.disabled = t.role !== 'wire' || state !== 'active'
   })
-  const left = game.movesLeft()
   $('status').className = state
-  $('status').textContent =
-    state === 'solved'
-      ? 'Every lamp is lit!'
-      : state === 'exhausted'
-        ? 'Out of moves. Restart and try another route.'
-        : `${left} ${left === 1 ? 'move' : 'moves'} left`
+  $('status').textContent = state === 'active' ? w.left(game.movesLeft()) : w[state]
 }
+
+// The how-to-play page (help.js, a shared file copied unchanged). Nothing moves by itself in this game, so
+// there is no clock to stop: help.js keeps the keys away from the page while it is open.
+const help = window.TmHelp.mount({
+  text: HELP,
+  icons: ICONS,
+  lang: () => lang,
+  setLang,
+  button: () => $('help'),
+  pause: () => {},
+  place: () => game.turns(),
+  clock: () => STARTER.budget - game.movesLeft(),
+  play: () => {},
+})
+$('help').addEventListener('click', help.open)
 
 // Hook for the automated touch check (a headless browser taps the screen): the first goal is a
 // solved board; hint() is the centre of the next tile to turn on a shortest route (CSS px).
