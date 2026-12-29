@@ -10,6 +10,7 @@ const ROLES = { source: '電源', lamp: 'ランプ', wire: '線' }
 export const WORDS = {
   en: {
     help: 'Help',
+    records: 'Records',
     other: '日本語',
     lead: 'Tap a wire tile to turn it a quarter clockwise. Connect the power source (square) to every lamp (circle) before your moves run out. Ends must face each other to connect.',
     again: 'Restart',
@@ -21,6 +22,7 @@ export const WORDS = {
   },
   ja: {
     help: '遊び方',
+    records: '記録',
     other: 'English',
     lead: '線のタイルを押すと、時計回りに 90 度回る。手数が尽きる前に、電源(四角)をすべてのランプ(丸)につなぐ。隣り合う端どうしが向き合うとつながる。',
     again: '最初からやり直す',
@@ -113,3 +115,51 @@ export const ICONS = [
   `${tile(13, 20, 'e', LIVE, source)}${tile(32, 20, 'ew', LIVE)}${tile(51, 20, 'ns', LINE)}`,
   `${tile(13, 20, 'e', LIVE, source)}${tile(32, 20, 'ew', LIVE)}${tile(51, 20, 'w', LIVE, lamp(true))}`,
 ]
+
+/** Text for the Records page (web/records.mjs). Locked hints never contain item titles or descriptions. */
+export const RECORDS_TEXT = {
+  en: {
+    title: 'Records',
+    close: 'Close',
+    newLabel: 'NEW',
+    lockedAria: (hint) => `Locked: ${hint}`,
+    shelves: {
+      lamps: 'Circuit Milestones',
+      moves: 'Efficiency',
+      mastery: 'Grid Mastery',
+    },
+    items: {
+      'lamp.east': { name: 'Upper Lamp', desc: 'Powered the right-side lamp.', hint: 'Send current to the lamp in column 3' },
+      'lamp.south': { name: 'Lower Lamp', desc: 'Powered the bottom-left lamp.', hint: 'Send current to the lamp in row 3' },
+      'lamp.both': { name: 'Full Illumination', desc: 'Lit both lamps within the move limit.', hint: 'Light both bulbs before moves run out' },
+      'move.optimal': { name: 'Minimal Turns', desc: 'Solved the board in 4 moves or fewer.', hint: 'Finish with at least 2 moves left' },
+      'move.clutch': { name: 'Final Turn', desc: 'Solved the board on the 6th move.', hint: 'Finish with 0 moves remaining' },
+      'move.sparse': { name: 'Lean Circuit', desc: 'Solved with at least 2 wires untouched.', hint: 'Leave at least 2 wire tiles at 0 turns when winning' },
+      'feat.wide_grid': { name: 'Bright Network', desc: 'Powered 7 or more tiles simultaneously.', hint: 'Energize at least 7 cells at once' },
+      'feat.short_out': { name: 'Power Drain', desc: 'Used all 6 moves without solving.', hint: 'Exhaust the move budget on one attempt' },
+      'feat.three_solves': { name: 'Grid Engineer', desc: 'Solved the board three times across visits.', hint: 'Complete the puzzle 3 times in total' },
+    },
+  },
+  ja: {
+    title: '記録',
+    close: '閉じる',
+    newLabel: '新',
+    lockedAria: (hint) => `まだ: ${hint}`,
+    shelves: {
+      lamps: '点灯の記録',
+      moves: '効率の記録',
+      mastery: '配線の熟練',
+    },
+    items: {
+      'lamp.east': { name: '東のランプ', desc: '右列のランプへ電気を届けた。', hint: '3 列目の丸いタイルに電気を通す' },
+      'lamp.south': { name: '南のランプ', desc: '左下のランプへ電気を届けた。', hint: '3 行目の丸いタイルに電気を通す' },
+      'lamp.both': { name: '全灯点灯', desc: '手数内に 2 つのランプを同時に灯した。', hint: '2 個の丸いタイルを同時に光らせる' },
+      'move.optimal': { name: '最短配線', desc: '4 手以内で盤面を解いた。', hint: '残り 2 手以上を残してクリアする' },
+      'move.clutch': { name: '最終手クリア', desc: 'ちょうど 6 手目で盤面を解いた。', hint: '残り 0 手のちょうどでクリアする' },
+      'move.sparse': { name: '省配線', desc: '2 枚以上の線を回さずに盤面を解いた。', hint: '回さない線を 2 枚以上残してクリアする' },
+      'feat.wide_grid': { name: '広がる通電', desc: '同時に 7 マス以上へ電気を流した。', hint: '1 度に 7 つ以上のマスを光らせる' },
+      'feat.short_out': { name: '手数切れの教訓', desc: '6 手すべて使い切って終了した。', hint: '解けずに手数を 0 にする' },
+      'feat.three_solves': { name: '熟練の配線士', desc: '通算で 3 回盤面を解いた。', hint: '合計 3 回のクリアを達成する' },
+    },
+  },
+}
