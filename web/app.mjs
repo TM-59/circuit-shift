@@ -1,10 +1,20 @@
 // Copyright 2026 TM-59
 // The screen of the static browser version: tap (or press Enter on) a wire to turn it.
 import { HELP, ICONS, WORDS } from './i18n.mjs'
+import {
+  buttonLabel,
+  hasNew,
+  loadStoredRecords,
+  mountRecords,
+  observeMove,
+  percentOf,
+  saveStoredRecords,
+} from './records.mjs'
 import { createGame, solution, STARTER, turnedPorts } from './rules.mjs'
 
 const $ = (id) => document.getElementById(id)
 let game = createGame(STARTER)
+const records = loadStoredRecords()
 
 // The language: the last choice, else the browser's. Storage can be blocked, then the choice lasts for this visit.
 const KEY = 'circuit-shift-lang'
@@ -37,6 +47,7 @@ const buttons = STARTER.tiles.map((t, i) => {
   b.addEventListener('click', () => {
     if (t.role !== 'wire' || game.state() !== 'active') return
     game.rotate(i)
+    if (observeMove(records, game)) saveStoredRecords(records)
     render()
   })
   $('board').append(b)
@@ -50,6 +61,9 @@ $('again').addEventListener('click', () => {
 function render() {
   const w = WORDS[lang]
   document.documentElement.lang = lang
+  document.documentElement.dataset.recordsPct = String(percentOf(records))
+  $('records').textContent = buttonLabel(records, lang)
+  $('records').classList.toggle('has-new', hasNew(records))
   $('lang').textContent = w.other
   for (const id of ['help', 'lead', 'again']) $(id).textContent = w[id]
   const state = game.state()
@@ -67,6 +81,16 @@ function render() {
   $('status').className = state
   $('status').textContent = state === 'active' ? w.left(game.movesLeft()) : w[state]
 }
+
+const recordsModal = mountRecords({
+  getRecords: () => records,
+  getLang: () => lang,
+  onViewed: () => {
+    saveStoredRecords(records)
+    render()
+  },
+})
+$('records').addEventListener('click', () => recordsModal.open())
 
 // The how-to-play page (help.js, a shared file copied unchanged). Nothing moves by itself in this game, so
 // there is no clock to stop: help.js keeps the keys away from the page while it is open.
